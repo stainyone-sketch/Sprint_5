@@ -1,64 +1,42 @@
 import pytest
 import allure
-import random
-import string
+import time
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from locators import AuthLocators, MainPageLocators
-
-# Константа с URL тестового стенда
-BASE_URL = "https://stellarburgers.education-services.ru/"
+from constants import BASE_URL
+from data import TestData
+from faker import Faker
 
 @pytest.fixture(scope="function")
 def driver():
     """Фикстура для запуска и закрытия браузера"""
     chrome_options = Options()
     chrome_options.add_argument("--window-size=1920,1080")
-    # chrome_options.add_argument("--headless")  # для безголового режима
-    
     driver = webdriver.Chrome(options=chrome_options)
     driver.maximize_window()
-    
     yield driver
-    
     driver.quit()
 
+fake = Faker()
 
 @pytest.fixture(scope="function")
 def unique_email():
-    """Генерация уникального email для регистрации"""
-    random_digits = ''.join(random.choices(string.digits, k=5))
-    return f"nickyelizarov{random_digits}@yandex.ru"
-
-
-@pytest.fixture(scope="function")
-def test_password():
-    """Валидный пароль (минимум 6 символов)"""
-    return "123456"
-
+    name = fake.user_name()
+    timestamp = int(time.time() * 1000) # Faker хорош, но иногда по умолчанию генерит повторяющиеся мейлы. Решаем.
+    return f"{name}_{timestamp}@yandex.ru"
 
 @pytest.fixture(scope="function")
-def test_invalid_password():
-    """Невалидный пароль (менее 6 символов)"""
-    return "12345"
-
-
-@pytest.fixture(scope="function")
-def test_user_data(unique_email, test_password):
-    """Данные тестового пользователя"""
-    return {
-        "name": "Никита",
-        "email": unique_email,
-        "password": test_password
-    }
-
-
-@pytest.fixture(scope="function")
-def registered_user(driver, test_user_data):
+def registered_user(driver, unique_email):
     """Создание зарегистрированного пользователя"""
+    user_data = {
+        "name": TestData.USER_NAME,
+        "email": unique_email,
+        "password": TestData.USER_PASSWORD
+    }
     
     driver.get(BASE_URL)
     
@@ -75,10 +53,10 @@ def registered_user(driver, test_user_data):
     # Заполняем форму
     WebDriverWait(driver, 10).until(
         EC.visibility_of_element_located(AuthLocators.REGISTER_NAME)
-    ).send_keys(test_user_data["name"])
+    ).send_keys(user_data["name"])
     
-    driver.find_element(*AuthLocators.REGISTER_EMAIL).send_keys(test_user_data["email"])
-    driver.find_element(*AuthLocators.REGISTER_PASSWORD).send_keys(test_user_data["password"])
+    driver.find_element(*AuthLocators.REGISTER_EMAIL).send_keys(user_data["email"])
+    driver.find_element(*AuthLocators.REGISTER_PASSWORD).send_keys(user_data["password"])
     driver.find_element(*AuthLocators.REGISTER_BUTTON).click()
     
     # Ждем перехода на страницу входа
@@ -86,7 +64,7 @@ def registered_user(driver, test_user_data):
         EC.visibility_of_element_located(AuthLocators.LOGIN_BUTTON)
     )
     
-    return test_user_data
+    return user_data
 
 
 @pytest.fixture(scope="function")

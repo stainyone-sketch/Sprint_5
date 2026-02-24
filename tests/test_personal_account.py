@@ -1,6 +1,7 @@
 import allure
 from selenium.webdriver.support import expected_conditions as EC
 from locators import MainPageLocators, AuthLocators, PersonalAccountLocators
+from constants import MAIN_PAGE_URL
 
 @allure.epic("Личный кабинет")
 @allure.feature("Переход в личный кабинет")
@@ -10,7 +11,7 @@ class TestPersonalAccountNavigation:
     @allure.description("Проверка, что клик по 'Личный кабинет' ведёт на страницу входа")
     def test_go_to_personal_account_unauthorized(self, driver, wait):
         with allure.step("Открыть главную страницу"):
-            driver.get("https://stellarburgers.education-services.ru/")
+            driver.get(MAIN_PAGE_URL)
 
         with allure.step("Кликнуть по ссылке «Личный кабинет» в шапке"):
             personal_account_link = wait.until(
@@ -26,7 +27,7 @@ class TestPersonalAccountNavigation:
     @allure.title("Переход в личный кабинет для авторизованного пользователя")
     def test_go_to_personal_account_authorized(self, driver, logged_in_user, wait):
         with allure.step("Открыть главную страницу (пользователь уже авторизован)"):
-            driver.get("https://stellarburgers.education-services.ru/")
+            driver.get(MAIN_PAGE_URL)
 
         with allure.step("Кликнуть по ссылке «Личный кабинет» в шапке сайта"):
             personal_account_link = wait.until(

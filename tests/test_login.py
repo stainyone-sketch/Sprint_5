@@ -2,6 +2,7 @@ import allure
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from locators import AuthLocators, MainPageLocators
+from constants import MAIN_PAGE_URL, REGISTER_URL, FORGOT_PASSWORD_URL
 
 @allure.epic("Авторизация пользователя")
 @allure.feature("Вход в систему")
@@ -12,7 +13,7 @@ class TestLogin:
         user_data = registered_user
 
         with allure.step("Перейти на главную страницу"):
-            driver.get("https://stellarburgers.education-services.ru/")
+            driver.get(MAIN_PAGE_URL)
 
         with allure.step("Нажать кнопку «Войти в аккаунт»"):
             main_login_button = wait.until(
@@ -37,7 +38,7 @@ class TestLogin:
 
         with allure.step("Проверить успешный вход (появилась кнопка «Оформить заказ»)"):
             order_button = wait.until(
-                EC.visibility_of_element_located((By.XPATH, "//button[text()='Оформить заказ']"))
+                EC.visibility_of_element_located((MainPageLocators.ORDER_BUTTON))
             )
             assert order_button.is_displayed(), "Кнопка 'Оформить заказ' не появилась — вход не выполнен"
 
@@ -46,7 +47,7 @@ class TestLogin:
         user_data = registered_user
 
         with allure.step("Перейти на главную страницу"):
-            driver.get("https://stellarburgers.education-services.ru/")
+            driver.get(MAIN_PAGE_URL)
 
         with allure.step("Нажать «Личный кабинет» в шапке"):
             personal_account_link = wait.until(
@@ -71,7 +72,7 @@ class TestLogin:
 
         with allure.step("Проверить успешный вход"):
             order_button = wait.until(
-                EC.visibility_of_element_located((By.XPATH, "//button[text()='Оформить заказ']"))
+                EC.visibility_of_element_located((MainPageLocators.ORDER_BUTTON))
             )
             assert order_button.is_displayed()
 
@@ -80,7 +81,7 @@ class TestLogin:
         user_data = registered_user
 
         with allure.step("Перейти на страницу регистрации"):
-            driver.get("https://stellarburgers.education-services.ru/register")
+            driver.get(REGISTER_URL)
 
         with allure.step("Нажать ссылку «Войти» (на странице регистрации)"):
             login_link = wait.until(
@@ -105,7 +106,7 @@ class TestLogin:
 
         with allure.step("Проверить успешный вход"):
             order_button = wait.until(
-                EC.visibility_of_element_located((By.XPATH, "//button[text()='Оформить заказ']"))
+                EC.visibility_of_element_located((MainPageLocators.ORDER_BUTTON))
             )
             assert order_button.is_displayed()
 
@@ -114,7 +115,7 @@ class TestLogin:
         user_data = registered_user
 
         with allure.step("Перейти на страницу восстановления пароля"):
-            driver.get("https://stellarburgers.education-services.ru/forgot-password")
+            driver.get(FORGOT_PASSWORD_URL)
 
         with allure.step("Нажать ссылку «Войти» (на странице восстановления)"):
             login_link = wait.until(
@@ -139,7 +140,7 @@ class TestLogin:
 
         with allure.step("Проверить успешный вход"):
             order_button = wait.until(
-                EC.visibility_of_element_located((By.XPATH, "//button[text()='Оформить заказ']"))
+                EC.visibility_of_element_located((MainPageLocators.ORDER_BUTTON))
             )
             assert order_button.is_displayed()
             

@@ -1,71 +1,53 @@
 import allure
-import time
+import pytest
 from selenium.webdriver.support import expected_conditions as EC
 from locators import MainPageLocators
-
-
-def is_element_in_viewport(driver, element):
-    """Проверяет, находится ли элемент в видимой области окна браузера."""
-    return driver.execute_script("""
-        var rect = arguments[0].getBoundingClientRect();
-        return (
-            rect.top >= 0 &&
-            rect.left >= 0 &&
-            rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
-            rect.right <= (window.innerWidth || document.documentElement.clientWidth)
-        );
-    """, element)
+from helpers import is_element_in_viewport, wait_for_element_in_viewport, wait_for_active_tab
+from constants import MAIN_PAGE_URL
 
 
 @allure.epic("Конструктор")
 @allure.feature("Переход между разделами")
 class TestConstructorSections:
 
-    @allure.title("Проверка переключения между разделами конструктора")
-    @allure.description("Последовательно кликаем по вкладкам «Соусы», «Начинки», «Булки» и проверяем, что заголовок раздела становится видимым, а вкладка активной")
-    def test_switch_between_sections(self, driver, wait):
+    @allure.title("Проверка начальной активной вкладки")
+    @allure.description("Проверяем, что при открытии конструктора активна вкладка «Булки»")
+    def test_initial_active_tab(self, driver, wait):
         with allure.step("Открыть главную страницу конструктора"):
-            driver.get("https://stellarburgers.education-services.ru/")
+            driver.get(MAIN_PAGE_URL)
 
-        # Проверяем, что по умолчанию активна вкладка «Булки»
-        with allure.step("Проверить, что изначально активна вкладка «Булки»"):
+        with allure.step("Проверить, что активна вкладка «Булки»"):
             active_tab = wait.until(EC.presence_of_element_located(MainPageLocators.ACTIVE_TAB))
             active_tab_text = active_tab.find_element(*MainPageLocators.TAB_SPAN).text
-            assert active_tab_text == "Булки", "По умолчанию активна не та вкладка"
+            assert active_tab_text == "Булки", f"Ожидалась вкладка 'Булки', а активна '{active_tab_text}'"
 
-        # Клик по вкладке «Соусы»
-        with allure.step("Кликнуть по вкладке «Соусы»"):
-            sauces_tab = wait.until(EC.element_to_be_clickable(MainPageLocators.SAUCES_TAB))
-            sauces_tab.click()
-            time.sleep(0.5)  # ждём анимацию прокрутки
+    @pytest.mark.parametrize(
+        "tab_name, tab_locator, header_locator",
+        [
+            ("Соусы", MainPageLocators.SAUCES_TAB, MainPageLocators.SAUCES_HEADER),
+            ("Начинки", MainPageLocators.FILLINGS_TAB, MainPageLocators.FILLINGS_HEADER),
+            ("Булки", MainPageLocators.BUNS_TAB, MainPageLocators.BUNS_HEADER),
+        ]
+    )
+    @allure.title("Переход к разделу «{tab_name}»")
+    @allure.description("Проверяем, что клик по вкладке переключает на соответствующий раздел")
+    def test_switch_to_tab(self, driver, wait, tab_name, tab_locator, header_locator):
+        with allure.step("Открыть главную страницу конструктора"):
+            driver.get(MAIN_PAGE_URL)
 
-        with allure.step("Проверить, что заголовок «Соусы» виден и вкладка активна"):
-            sauces_header = wait.until(EC.visibility_of_element_located(MainPageLocators.SAUCES_HEADER))
-            assert is_element_in_viewport(driver, sauces_header), "Заголовок «Соусы» не в видимой области"
+        with allure.step(f"Кликнуть по вкладке «{tab_name}»"):
+            tab = wait.until(EC.element_to_be_clickable(tab_locator))
+            driver.execute_script("arguments[0].click();", tab)  # добавил клик через JS, чтобы решить проблему изначально активной вкладки Булки
+
+        with allure.step(f"Дождаться, что вкладка «{tab_name}» стала активной"):
+            wait_for_active_tab(driver, tab_name)
+
+        with allure.step(f"Дождаться, что заголовок раздела «{tab_name}» появился в видимой области"):
+            wait_for_element_in_viewport(driver, header_locator)
+
+        with allure.step(f"Проверить, что заголовок раздела «{tab_name}» видим и вкладка активна"):
+            header = driver.find_element(*header_locator)
+            assert is_element_in_viewport(driver, header), f"Заголовок раздела «{tab_name}» не в видимой области"
             active_tab = driver.find_element(*MainPageLocators.ACTIVE_TAB)
-            assert active_tab.find_element(*MainPageLocators.TAB_SPAN).text == "Соусы", "Вкладка «Соусы» не стала активной"
-
-        # Клик по вкладке «Начинки»
-        with allure.step("Кликнуть по вкладке «Начинки»"):
-            fillings_tab = wait.until(EC.element_to_be_clickable(MainPageLocators.FILLINGS_TAB))
-            fillings_tab.click()
-            time.sleep(0.5)
-
-        with allure.step("Проверить, что заголовок «Начинки» виден и вкладка активна"):
-            fillings_header = wait.until(EC.visibility_of_element_located(MainPageLocators.FILLINGS_HEADER))
-            assert is_element_in_viewport(driver, fillings_header), "Заголовок «Начинки» не в видимой области"
-            active_tab = driver.find_element(*MainPageLocators.ACTIVE_TAB)
-            assert active_tab.find_element(*MainPageLocators.TAB_SPAN).text == "Начинки", "Вкладка «Начинки» не стала активной"
-
-        # Клик по вкладке «Булки»
-        with allure.step("Кликнуть по вкладке «Булки»"):
-            buns_tab = wait.until(EC.element_to_be_clickable(MainPageLocators.BUNS_TAB))
-            buns_tab.click()
-            time.sleep(0.5)
-
-        with allure.step("Проверить, что заголовок «Булки» виден и вкладка активна"):
-            buns_header = wait.until(EC.visibility_of_element_located(MainPageLocators.BUNS_HEADER))
-            assert is_element_in_viewport(driver, buns_header), "Заголовок «Булки» не в видимой области"
-            active_tab = driver.find_element(*MainPageLocators.ACTIVE_TAB)
-            assert active_tab.find_element(*MainPageLocators.TAB_SPAN).text == "Булки", "Вкладка «Булки» не стала активной"
-            
+            active_tab_text = active_tab.find_element(*MainPageLocators.TAB_SPAN).text
+            assert active_tab_text == tab_name, f"Активна вкладка '{active_tab_text}', ожидалась '{tab_name}'"

@@ -5,6 +5,7 @@ class TestData:
     USER_NAME = "Никита"
     USER_PASSWORD = "123456"
     USER_INVALID_PASSWORD = "12345"
+    USER_PASSWORD_TOO_SHORT = "123"
     
     # Данные для входа
     EXISTING_USER_EMAIL = "testuser@yandex.ru"  # Существующий пользователь

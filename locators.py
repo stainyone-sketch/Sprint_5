@@ -43,9 +43,9 @@ class MainPageLocators:
     LOGO = (By.XPATH, "//div[contains(@class, 'AppHeader_header__logo')]/a")
     
     # Разделы ингредиентов
-    BUNS_TAB = (By.XPATH, "//span[text()='Булки']/parent::div")
-    SAUCES_TAB = (By.XPATH, "//span[text()='Соусы']/parent::div")
-    FILLINGS_TAB = (By.XPATH, "//span[text()='Начинки']/parent::div")
+    BUNS_TAB = (By.XPATH, "//span[text()='Булки']")
+    SAUCES_TAB = (By.XPATH, "//span[text()='Соусы']")
+    FILLINGS_TAB = (By.XPATH, "//span[text()='Начинки']")
     
     # Заголовки разделов
     BUNS_HEADER = (By.XPATH, "//h2[text()='Булки']")
@@ -56,6 +56,8 @@ class MainPageLocators:
     ACTIVE_TAB = (By.XPATH, "//div[contains(@class, 'tab_tab_type_current')]")
     TAB_SPAN = (By.XPATH, ".//span")
 
+    # Кнопка Оформить заказ
+    ORDER_BUTTON = (By.XPATH, "//button[text()='Оформить заказ']")
 
 class PersonalAccountLocators:
     """Локаторы для страницы Личного кабинета"""
